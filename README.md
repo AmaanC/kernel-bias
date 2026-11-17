@@ -1,7 +1,9 @@
 # gve: fix RX page refcount overflow with the pagecnt bias
 
 A fix for the Linux `gve` driver (gVNIC on Google Cloud), with the
-reproducer and the analysis behind it.
+reproducer and the analysis behind it. Applied to netdev/net as
+[`92c569c28b63`](https://git.kernel.org/netdev/net/c/92c569c28b63) and
+[`3946899dbeac`](https://git.kernel.org/netdev/net/c/3946899dbeac).
 
 **The bug.** gve sets every RX page's refcount to `INT_MAX` up front and
 hands references to the stack by decrementing its own `pagecnt_bias`, so
@@ -142,9 +144,18 @@ a future bisect can find them even if `main` moves on.
 
 ## Upstream status
 
-v6 sent to netdev on 2026-11-12. 1/2's message now says the check also
-covers GQI-RDA and why; it carries a Reviewed-by from Google. No code
-change in either patch:
+Applied to netdev/net by Jakub Kicinski, announced on 2026-11-17. The
+diffs are v6's:
+1/2 [`92c569c28b63`](https://git.kernel.org/netdev/net/c/92c569c28b63)
+("gve: refuse XDP on queue formats without XDP support"),
+2/2 [`3946899dbeac`](https://git.kernel.org/netdev/net/c/3946899dbeac)
+("gve: fix RX page refcount overflow from INT_MAX pagecnt_bias").
+Both are tagged for stable. As of that date they had not yet reached
+mainline.
+
+v6, the version applied, was sent to netdev on 2026-11-12. 1/2's message
+says the check also covers GQI-RDA and why; it carries a Reviewed-by from
+Google. No code change in either patch against v5:
 [cover letter](https://lore.kernel.org/netdev/20261112091451.22969-1-amaan.cheval@gmail.com/),
 [series on patchwork](https://patchwork.kernel.org/series/1209348/);
 1/2 [lore](https://lore.kernel.org/netdev/20261112091451.22969-2-amaan.cheval@gmail.com/),
