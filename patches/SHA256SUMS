@@ -1,6 +1,6 @@
 de6f4ecb6ad59e965122a8aa4711a4841437566801d41958fc34848a4fc47b3f  patches/0000-cover-letter.patch
 f2577116f5594a25d21176938f488e369cb55fc987dd2cf5cb2f12a972ceaa94  patches/0001-gve-refuse-XDP-on-queue-formats-without-XDP-support.patch
 b77ddb77697e1bb5af6878fd7382eb4b24b335816a0f2bd7a16406628c4c6569  patches/0002-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
-8d142c3769ba8a1a60b201a8ecccd73a40c1e867d339433a230a9bf8395c1344  patches/stable/6.1.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
+ae1006d6582f10d579c0a94f5ed6fa8a2b1b5f42716a2b23b35ca71795431cad  patches/stable/6.1.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
 d2b1c98b594d2a037318180b1baa998ad6ccda72c798d451601f4863e30b2fc9  patches/stable/6.12.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
 39e311345495e69e1ee416a388a544940bbc7ca8e972decfbbdce0ceaae1bdb2  patches/stable/6.6.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch

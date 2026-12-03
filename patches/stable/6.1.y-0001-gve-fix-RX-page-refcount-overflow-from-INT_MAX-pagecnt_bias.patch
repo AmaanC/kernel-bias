@@ -1,4 +1,4 @@
-From 15158d75edfe90b78337df918fe823685b565df2 Mon Sep 17 00:00:00 2001
+From c02ed004c21c5e191a0ac6a8cd1a3684a5a7d532 Mon Sep 17 00:00:00 2001
 In-Reply-To: <2026120250-sterility-identical-35f8@gregkh>
 References: <2026120250-sterility-identical-35f8@gregkh>
 From: Amaan Cheval <amaan.cheval@gmail.com>
@@ -69,8 +69,9 @@ Tested-by on v2:
 Link: https://patch.msgid.link/20261112091451.22969-3-amaan.cheval@gmail.com
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 [ Amaan: Backport to 6.1.y: this tree predates the GQ QPL copy pool
-  (82fd151d38d9) and DQO-QPL, so only the GQI raw-addressing setup in
-  gve_rx.c and the DQO-RDA setup in gve_rx_dqo.c take the initial bias.
+  (82fd151d38d9) and DQO-QPL, so only gve_setup_rx_buffer() in gve_rx.c
+  (used for both GQI raw addressing and GQI-QPL) and the DQO-RDA setup
+  in gve_rx_dqo.c take the initial bias.
   struct gve_rx_slot_page_info has no netmem union or buf_size field.
   This tree has no XDP support in gve, so the XDP prerequisite (upstream
   92c569c28b63) is not needed. ]
