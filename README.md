@@ -131,6 +131,7 @@ Fijalkowski (Intel) reviewed it.
 | | |
 |---|---|
 | [`patches/`](patches/) | The `[PATCH net v6 0/2]` cover letter and both patches as they went to netdev, based on netdev/net [`21f57ec673a1`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/commit/?id=21f57ec673a1917547c808cfa81890485fffa03b), and their SHA-256 (`sha256sum -c patches/SHA256SUMS`). Trees before 6.17 still refuse XDP on DQO-QPL, so there 2/2 stands alone; backports to 6.12.y, 6.6.y, 6.1.y and 5.15.y differ only in context and can be regenerated from it |
+| [`patches/stable/`](patches/stable/) | 2/2 backported to 6.12.y, 6.6.y and 6.1.y, signed off and threaded as replies to Greg's FAILED mails (see Upstream status) |
 | [`relay.py`](relay.py), [`reproduce.sh`](reproduce.sh) | The reproducer and the script around it |
 | [`docs/call-graph.md`](docs/call-graph.md) | One RX page from allocation to `EIO`, `EFAULT` and the reset, in code; why the fix is correct; the kprobes that measured it |
 | [`docs/call-graph-igb.md`](docs/call-graph-igb.md) | The same path through igb, which uses the same trick safely, and why |
@@ -152,6 +153,20 @@ diffs are v6's:
 ("gve: fix RX page refcount overflow from INT_MAX pagecnt_bias").
 Both are tagged for stable. As of that date they had not yet reached
 mainline.
+
+Both reached mainline in 7.4-rc4. As of 2026-12-03 Greg has queued both
+for 7.3.y and 6.18.y. 2/2 failed to apply to 6.12.y, 6.6.y and 6.1.y, and
+1/2 doesn't apply to those trees because they have no XDP on DQO; 5.15.y
+and 5.10.y are end of life. The manual backports of 2/2 in
+[`patches/stable/`](patches/stable/) build with `W=1` and no warnings on
+each tree. Each one has a `[ Amaan: ... ]` note that says how it differs
+from mainline, and an `In-Reply-To` header for the matching FAILED mail:
+
+```sh
+git send-email --to '<stable@vger.kernel.org>' patches/stable/6.12.y-*.patch
+git send-email --to '<stable@vger.kernel.org>' patches/stable/6.6.y-*.patch
+git send-email --to '<stable@vger.kernel.org>' patches/stable/6.1.y-*.patch
+```
 
 v6, the version applied, was sent to netdev on 2026-11-12. 1/2's message
 says the check also covers GQI-RDA and why; it carries a Reviewed-by from
