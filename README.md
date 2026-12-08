@@ -1,9 +1,14 @@
 # gve: fix RX page refcount overflow with the pagecnt bias
 
 A fix for the Linux `gve` driver (gVNIC on Google Cloud), with the
-reproducer and the analysis behind it. Applied to netdev/net as
-[`92c569c28b63`](https://git.kernel.org/netdev/net/c/92c569c28b63) and
-[`3946899dbeac`](https://git.kernel.org/netdev/net/c/3946899dbeac).
+reproducer and the analysis behind it. In mainline since 7.4-rc4 as
+[`92c569c28b63`](https://git.kernel.org/torvalds/linux/c/92c569c28b63) and
+[`3946899dbeac`](https://git.kernel.org/torvalds/linux/c/3946899dbeac), and
+in the 7.3.8 and 6.18.67 stable kernels. The kernel's CVE team assigned
+[CVE-2026-143594](https://www.cve.org/CVERecord?id=CVE-2026-143594) to the
+fix and
+[CVE-2026-143593](https://www.cve.org/CVERecord?id=CVE-2026-143593) to its
+companion patch.
 
 **The bug.** gve sets every RX page's refcount to `INT_MAX` up front and
 hands references to the stack by decrementing its own `pagecnt_bias`, so
@@ -131,7 +136,7 @@ Fijalkowski (Intel) reviewed it.
 | | |
 |---|---|
 | [`patches/`](patches/) | The `[PATCH net v6 0/2]` cover letter and both patches as they went to netdev, based on netdev/net [`21f57ec673a1`](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/commit/?id=21f57ec673a1917547c808cfa81890485fffa03b), and their SHA-256 (`sha256sum -c patches/SHA256SUMS`). Trees before 6.17 still refuse XDP on DQO-QPL, so there 2/2 stands alone; backports to 6.12.y, 6.6.y, 6.1.y and 5.15.y differ only in context and can be regenerated from it |
-| [`patches/stable/`](patches/stable/) | 2/2 backported to 6.12.y, 6.6.y and 6.1.y, signed off and threaded as replies to Greg's FAILED mails (see Upstream status) |
+| [`patches/stable/`](patches/stable/) | 2/2 backported to 6.12.y, 6.6.y and 6.1.y, signed off and threaded as replies to Greg's FAILED mails; all three are in the stable queue (see Upstream status) |
 | [`relay.py`](relay.py), [`reproduce.sh`](reproduce.sh) | The reproducer and the script around it |
 | [`docs/call-graph.md`](docs/call-graph.md) | One RX page from allocation to `EIO`, `EFAULT` and the reset, in code; why the fix is correct; the kprobes that measured it |
 | [`docs/call-graph-igb.md`](docs/call-graph-igb.md) | The same path through igb, which uses the same trick safely, and why |
@@ -145,28 +150,32 @@ a future bisect can find them even if `main` moves on.
 
 ## Upstream status
 
-Applied to netdev/net by Jakub Kicinski, announced on 2026-11-17. The
-diffs are v6's:
-1/2 [`92c569c28b63`](https://git.kernel.org/netdev/net/c/92c569c28b63)
-("gve: refuse XDP on queue formats without XDP support"),
-2/2 [`3946899dbeac`](https://git.kernel.org/netdev/net/c/3946899dbeac)
-("gve: fix RX page refcount overflow from INT_MAX pagecnt_bias").
-Both are tagged for stable. As of that date they had not yet reached
-mainline.
+As of 2026-12-08:
 
-Both reached mainline in 7.4-rc4. As of 2026-12-03 Greg has queued both
-for 7.3.y and 6.18.y. 2/2 failed to apply to 6.12.y, 6.6.y and 6.1.y, and
-1/2 doesn't apply to those trees because they have no XDP on DQO; 5.15.y
-and 5.10.y are end of life. The manual backports of 2/2 in
-[`patches/stable/`](patches/stable/) build with `W=1` and no warnings on
-each tree. Each one has a `[ Amaan: ... ]` note that says how it differs
-from mainline, and an `In-Reply-To` header for the matching FAILED mail:
+| | 1/2 "gve: refuse XDP on queue formats without XDP support" | 2/2 "gve: fix RX page refcount overflow from INT_MAX pagecnt_bias" |
+|---|---|---|
+| CVE, published 2026-12-07 | [CVE-2026-143593](https://www.cve.org/CVERecord?id=CVE-2026-143593) | [CVE-2026-143594](https://www.cve.org/CVERecord?id=CVE-2026-143594) |
+| First affected release, per the CVE record | 6.17 | 5.14 |
+| Mainline, 7.4-rc4 | [`92c569c28b63`](https://git.kernel.org/torvalds/linux/c/92c569c28b63) | [`3946899dbeac`](https://git.kernel.org/torvalds/linux/c/3946899dbeac) |
+| 7.3.y, in [7.3.8](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v7.3.8) (2026-12-06) | [`1adbc20273a6`](https://git.kernel.org/stable/c/1adbc20273a6462ef4eee4e8a5f093d01519324d) | [`4a10fd3d87fb`](https://git.kernel.org/stable/c/4a10fd3d87fb7da767a761bd6031166cac6f97ce) |
+| 6.18.y, in [6.18.67](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v6.18.67) (2026-12-06) | [`e021bd12907d`](https://git.kernel.org/stable/c/e021bd12907d6893891a1a757f06de40f5331b2a) | [`e980700076e8`](https://git.kernel.org/stable/c/e980700076e8cbc49860dceb7a3522215b9b27c3) |
+| 6.12.y | not needed: no XDP on DQO | [queued](https://git.kernel.org/pub/scm/linux/kernel/git/stable/stable-queue.git/tree/queue-6.12/gve-fix-rx-page-refcount-overflow-from-int_max-pagec.patch), not yet in a release (6.12.121 is still affected) |
+| 6.6.y | not needed: no XDP on DQO | [queued](https://git.kernel.org/pub/scm/linux/kernel/git/stable/stable-queue.git/tree/queue-6.6/gve-fix-rx-page-refcount-overflow-from-int_max-pagec.patch), not yet in a release (6.6.164 is still affected) |
+| 6.1.y | not needed: no XDP on DQO | [queued](https://git.kernel.org/pub/scm/linux/kernel/git/stable/stable-queue.git/tree/queue-6.1/gve-fix-rx-page-refcount-overflow-from-int_max-pagec.patch), not yet in a release (6.1.194 is still affected) |
 
-```sh
-git send-email --to '<stable@vger.kernel.org>' patches/stable/6.12.y-*.patch
-git send-email --to '<stable@vger.kernel.org>' patches/stable/6.6.y-*.patch
-git send-email --to '<stable@vger.kernel.org>' patches/stable/6.1.y-*.patch
-```
+Neither CVE has a severity score yet. Distributions track them on their
+own schedules, for example
+[Debian's tracker for CVE-2026-143594](https://security-tracker.debian.org/tracker/CVE-2026-143594).
+The kernel documents how it assigns CVEs in
+[Documentation/process/cve.rst](https://docs.kernel.org/process/cve.html).
+
+The series was applied to netdev/net by Jakub Kicinski on 2026-11-17 and
+reached mainline in 7.4-rc4. Greg Kroah-Hartman took both patches for 7.3.y
+and 6.18.y as they were. 2/2 needed a manual backport for 6.12.y, 6.6.y and
+6.1.y; those are the patches in [`patches/stable/`](patches/stable/), each
+with a `[ Amaan: ... ]` note that says how it differs from mainline, and
+each builds with `W=1` and no warnings on its tree. 5.15.y and 5.10.y are
+end of life.
 
 v6, the version applied, was sent to netdev on 2026-11-12. 1/2's message
 says the check also covers GQI-RDA and why; it carries a Reviewed-by from
