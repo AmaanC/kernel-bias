@@ -92,13 +92,17 @@ A few minutes later the run ends with one of:
 On an affected VM:
 
 ```
-complete downloads:  0 of 100
-EIO from splice():   100
+complete downloads:  22 of 100
+EIO from splice():   78
 kernel warnings since the ring resize (sudo dmesg):
-  [192412.224458] WARNING: CPU: 5 PID: 1198138 at net/core/skbuff.c:7324 skb_splice_from_iter+0x118/0x300
-  [192412.374141] RDX: 0000000080000000 RSI: ff34c0bcc1881c00 RDI: ff89153145163c60
-BUG PRESENT: splice() failed with EIO 100 times, tee() with EFAULT 0 times.
+  [77628.123180] WARNING: CPU: 7 PID: 307113 at net/core/skbuff.c:7324 skb_splice_from_iter+0x118/0x300
+  [77628.250190] RDX: 0000000080000000 RSI: ffff8f35a754f200 RDI: ffffcf6300debbd0
+BUG PRESENT: splice() failed with EIO 78 times, tee() with EFAULT 0 times.
 ```
+
+This run is the first row of [Tested on](#tested-on): kernel 6.12.113 on an
+n2-standard-8 VM, GQI-QPL. 78 of the 100 downloads were cut short. The count
+varies from run to run and by queue format.
 
 
 `RDX` is the page's refcount at the check: `0x80000000` is `INT_MAX + 1`,
