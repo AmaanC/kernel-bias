@@ -31,9 +31,9 @@ the stable backports, and a walk through the code.
 ## 1. Reproduce
 
 About five minutes on a new VM. Debian 13's 6.12 kernel had the bug when
-this was written (8 December 2026; the fix is queued for 6.12.y), so nothing
-needs to be built. Once Debian ships the fix, the script prints `NO BUG`
-there, which is the fix working.
+this was written (8 December 2026), so nothing needs to be built. The fix
+is in 6.12.122, released on 14 December 2026; once Debian ships it, the
+script prints `NO BUG` there, which is the fix working.
 
 You need the `gcloud` CLI logged in to a project where you may create VMs.
 This creates one VM with a public address on the project's default network.
@@ -185,7 +185,7 @@ removes it on exit.
 
 ## 2. Upstream status
 
-Fixed upstream. As of 2026-12-08:
+Fixed upstream, and in every stable series that took it. As of 2026-12-16:
 
 | | 1/2 "gve: refuse XDP on queue formats without XDP support" | 2/2 "gve: fix RX page refcount overflow from INT_MAX pagecnt_bias" |
 |---|---|---|
@@ -194,9 +194,9 @@ Fixed upstream. As of 2026-12-08:
 | Mainline, 7.4-rc4 | [`92c569c28b63`](https://git.kernel.org/torvalds/linux/c/92c569c28b63) | [`3946899dbeac`](https://git.kernel.org/torvalds/linux/c/3946899dbeac) |
 | 7.3.y, in [7.3.8](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v7.3.8) (2026-12-06) | [`1adbc20273a6`](https://git.kernel.org/stable/c/1adbc20273a6462ef4eee4e8a5f093d01519324d) | [`4a10fd3d87fb`](https://git.kernel.org/stable/c/4a10fd3d87fb7da767a761bd6031166cac6f97ce) |
 | 6.18.y, in [6.18.67](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v6.18.67) (2026-12-06) | [`e021bd12907d`](https://git.kernel.org/stable/c/e021bd12907d6893891a1a757f06de40f5331b2a) | [`e980700076e8`](https://git.kernel.org/stable/c/e980700076e8cbc49860dceb7a3522215b9b27c3) |
-| 6.12.y | not needed: no XDP on DQO | [queued](https://git.kernel.org/pub/scm/linux/kernel/git/stable/stable-queue.git/tree/queue-6.12/gve-fix-rx-page-refcount-overflow-from-int_max-pagec.patch), not yet in a release (6.12.121 is still affected) |
-| 6.6.y | not needed: no XDP on DQO | [queued](https://git.kernel.org/pub/scm/linux/kernel/git/stable/stable-queue.git/tree/queue-6.6/gve-fix-rx-page-refcount-overflow-from-int_max-pagec.patch), not yet in a release (6.6.164 is still affected) |
-| 6.1.y | not needed: no XDP on DQO | [queued](https://git.kernel.org/pub/scm/linux/kernel/git/stable/stable-queue.git/tree/queue-6.1/gve-fix-rx-page-refcount-overflow-from-int_max-pagec.patch), not yet in a release (6.1.194 is still affected) |
+| 6.12.y, in [6.12.122](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v6.12.122) (2026-12-14) | not needed: no XDP on DQO | [`7f01d30bb664`](https://git.kernel.org/stable/c/7f01d30bb6642cc66bf5663864f0cdeffb807208) |
+| 6.6.y, in [6.6.165](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v6.6.165) (2026-12-14) | not needed: no XDP on DQO | [`6ed99ad576d5`](https://git.kernel.org/stable/c/6ed99ad576d502059fd1b6f4b420917070efd99b) |
+| 6.1.y, in [6.1.195](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tag/?h=v6.1.195) (2026-12-14) | not needed: no XDP on DQO | [`befe1818eb7c`](https://git.kernel.org/stable/c/befe1818eb7c5060cee18c0fa201b87d42736f27) |
 
 
 Neither CVE has a severity score yet. Distributions track them on their
@@ -210,8 +210,8 @@ reached mainline in 7.4-rc4. Greg Kroah-Hartman took both patches for 7.3.y
 and 6.18.y as they were. 2/2 needed a manual backport for 6.12.y, 6.6.y and
 6.1.y; those are the patches in [`patches/stable/`](patches/stable/), each
 with a `[ Amaan: ... ]` note that says how it differs from mainline, and
-each builds with `W=1` and no warnings on its tree. 5.15.y and 5.10.y are
-end of life.
+each builds with `W=1` and no warnings on its tree. All three were released
+on 2026-12-14. 5.15.y and 5.10.y are end of life.
 
 **Six versions on netdev**, the kernel networking mailing list:
 
@@ -296,7 +296,7 @@ tickets bought in advance, then follows one page through the code.
 │   ├── 0001-gve-refuse-XDP-on-queue-formats-without-XDP-support.patch
 │   ├── 0002-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
 │   ├── SHA256SUMS
-│   └── stable/                     2/2 backported by hand, as replies to the FAILED mails; all three are in the stable queue
+│   └── stable/                     2/2 backported by hand, as replies to the FAILED mails; all three are released
 │       ├── 6.12.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
 │       ├── 6.6.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
 │       └── 6.1.y-0001-gve-fix-RX-page-refcount-overflow-from-INT_MAX-pagecnt_bias.patch
