@@ -32,8 +32,11 @@ the stable backports, and a walk through the code.
 
 About five minutes on a new VM. Debian 13's 6.12 kernel had the bug when
 this was written (8 December 2026), so nothing needs to be built. The fix
-is in 6.12.122, released on 14 December 2026; once Debian ships it, the
-script prints `NO BUG` there, which is the fix working.
+is in 6.12.122, released on 14 December 2026; once Debian's image ships
+it, the script prints `NO BUG` there, which is the fix working. To see the
+bug after that, create the VM from `debian-13-trixie-v20261215`, an image
+from before the fix (kernel 6.12.121, bug shown on 17 December 2026): use
+`--image=debian-13-trixie-v20261215` in place of `--image-family=debian-13`.
 
 You need the `gcloud` CLI logged in to a project where you may create VMs.
 This creates one VM with a public address on the project's default network.
@@ -57,6 +60,7 @@ gcloud compute ssh gve-repro --zone=us-central1-a
 | `c3-standard-4` | C3 VMs get a gVNIC without asking. In the tests here they came up in the DQO-RDA queue format (one of the ways gve exchanges packet buffers with the host), which has the bug up to 6.12 |
 | `n2-standard-4` with `nic-type=GVNIC` | N2 came up as GQI-QPL in the tests here, which has the bug on every kernel without the fix. N2 gets a virtio NIC unless gVNIC is asked for |
 | `debian-13` | Ships a 6.12 kernel, so both machine types show the bug without building anything |
+| `debian-13-trixie-v20261215` | Optional. The Debian 13 image of 15 December 2026, kernel 6.12.121, the last one before the fix. `--image-family=debian-13` picks Google's newest image, which stops showing the bug once it carries the fix; this name does not change |
 | `gve-repro`, `us-central1-a` | Free choices. The delete command below uses the same two |
 
 **Before you run it.** Use a throwaway VM. The script calls `sudo` for
